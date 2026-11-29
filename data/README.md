@@ -18,11 +18,11 @@ python -m src.run_pipeline --skip-download
 The provider parsers read the raw files without modifying them.
 [`source_inventory.csv`](source_inventory.csv) records the source table and
 exact download URL, geography, frequency, variables, observed/requested
-coverage, response format, and licensing notes for every input. Its retrieval
-and coverage details describe responses observed on 2026-11-23; they are not
-files bundled with this course checkout or a guarantee of current provider
-availability. KSH terms were not stated on the linked table page; confirm
-current reuse conditions before redistributing KSH data.
+coverage, response format, and licensing notes for every input. Retrieval
+dates and coverage are recorded per source; they are not files bundled with
+this course checkout or a guarantee of current provider availability. KSH
+terms were not stated on the linked table page; confirm current reuse
+conditions before redistributing KSH data.
 
 Cleaning rules are conservative: provider values are parsed to numeric types,
 time values to dates, and coded identifiers are trimmed and uppercased where

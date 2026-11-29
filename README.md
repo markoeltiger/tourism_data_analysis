@@ -24,18 +24,30 @@ are explicitly simulated teaching exercises; they are not tourism observations.
 
 ## Current course presentation
 
-The student-facing 14-slide, evidence-first course presentation has editable
-source at [`reports/presentation.md`](reports/presentation.md) and generated PDF
-at [`reports/presentation.pdf`](reports/presentation.pdf). It presents the data
-and sources, research question, cleaning and analysis workflow, answer status,
-and verifiable findings; the lecture sequence is background. This checkout has
-no raw or processed source observations, so the presentation states that
-empirical answers are unavailable rather than inventing results. Regenerate it
-from the repository root with:
+The editable 12-slide PowerPoint is
+[`reports/presentation.pptx`](reports/presentation.pptx); the matching PDF,
+generated Markdown transcript, and three result figures are in `reports/`.
+Deck content and generation are maintained in
+[`src/generate_deliverables.py`](src/generate_deliverables.py). The deck follows
+the data → question → preparation → answers → findings story and uses a
+verified Eurostat Hungary national monthly series. Its figures show observed
+hotel nights, not simulated examples or historical results from the archived
+project.
+
+On a fresh checkout, install `requirements.txt`, acquire the official inputs,
+then generate the presentation from the repository root:
 
 ```bash
+python -m src.run_pipeline
 python -m src.generate_deliverables
 ```
+
+The deck uses only Eurostat `tour_occ_nim` observations for
+`freq=M`, `c_resid=TOTAL`, `unit=NR`, `nace_r2=I551`, `geo=HU`; it does not
+include KSH values or combine incompatible geographies/frequencies. The
+included generated charts currently cover January 2015–September 2026. Data
+providers can revise observations; regenerate the deck after updating the
+processed source data.
 
 ## Acquire the official datasets
 
