@@ -1,3 +1,10 @@
+# ARCHIVED — superseded by the 14-lecture course
+
+This presentation describes the previous advanced analytics project and
+historical, locally computed results. It is not a report of data included with
+the current course checkout, and its values are not current course findings.
+Use the repository README and numbered notebooks for the current student path.
+
 # Discover Hungary – Tourism Intelligence
 ## Presentation source (12 slides)
 
