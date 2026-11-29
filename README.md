@@ -1,127 +1,97 @@
-# Hungary Tourism Analytics
+# Hungary Tourism Data Science
 
-**Discover Hungary – Tourism Intelligence Dashboard**
+A beginner-friendly, 14-lecture Jupyter course using official Hungary tourism
+statistics. The numbered notebooks are the primary student workflow. They
+progress from Python fundamentals to an evidence-based tourism project; where
+official data are unavailable, lessons report that clearly rather than
+substituting invented observations.
 
-This university project is designed to study tourism trends, seasonality,
-regional differences and the relationship between tourism and economic
-indicators using official Hungarian and European statistics.
+## Start the course
 
-> **Data status (2026-11-23):** The configured Eurostat, World Bank, KSH and
-> ECB endpoints returned valid provider payloads. Retrieved originals and their
-> SHA-256 manifest are stored locally under `data/raw/` and are excluded from
-> version control. The source inventory records the exact queries, observed
-> coverage and licensing notes.
-
-## Research questions
-
-1. How have overnight stays in Hungary changed over time?
-2. How do tourism volumes differ by Hungarian region and, where definitions
-   permit, domestic versus international visitor residence?
-3. What monthly seasonal patterns are present?
-4. How are tourism measures associated with annual economic indicators?
-5. Can a chronological holdout model improve on a seasonal-naive baseline?
-
-## Data sources
-
-The exact source and download URLs, geographic scope, frequency, variables,
-observed coverage and licensing notes are recorded in
-[`data/source_inventory.csv`](data/source_inventory.csv). The inputs include
-Eurostat monthly national nights and an annual dataset labelled by Eurostat as
-NUTS 3, World Bank Hungary indicators, KSH county/region monthly tables, and
-daily ECB HUF/EUR reference rates. KSH CSV exports and ECB SDMX CSV are
-downloaded automatically alongside the Eurostat and World Bank API responses.
-
-## Installation
+Use Python 3.10 or newer. From the repository root:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
+python -m jupyter notebook
 ```
 
-## Run the pipeline
+In Jupyter, open `notebooks/` and run the numbered lessons in order, from
+`01_...` through `14_...`. To restart with a clean state, choose **Kernel →
+Restart Kernel and Run All Cells**. Some programming and probability examples
+are explicitly simulated teaching exercises; they are not tourism observations.
 
-With network access:
+## Acquire the official datasets
+
+The repository does not include raw or processed observations. With network
+access, download and process the official sources from the repository root:
 
 ```bash
 python -m src.run_pipeline
 ```
 
-This saves byte-for-byte provider responses under `data/raw/`, writes a local
-`SHA256SUMS.txt` manifest, parses them into `data/processed/`, computes
-descriptive summaries, creates figures, and runs a chronological demand-model
-comparison when the downloaded observations support one. The pipeline
-surfaces HTTP, parsing, and data ambiguity errors rather than silently filling
-missing values.
-
-For already downloaded raw responses:
+The pipeline stores original provider responses under `data/raw/`, records
+their SHA-256 checksums, and writes normalized tables under `data/processed/`.
+To process only files already downloaded:
 
 ```bash
 python -m src.run_pipeline --skip-download
 ```
 
-The Eurostat source has dimensions that may create multiple series. Before
-modelling, select one exact code for every non-time dimension using
-`make_monthly_series(..., category_filters={...})`. The code intentionally
-refuses to merge incompatible categories or aggregate duplicate months
-implicitly. Annual World Bank indicators are kept separate from monthly
-tourism; do not infer monthly economic data from annual values.
+If a request fails, check the provider and network access; do not make up
+values. `data/source_inventory.csv` records the tables, query URLs, coverage,
+geography, variables, and source-use notes. Attribute Eurostat, World Bank,
+KSH, and ECB data as described there. KSH table terms are not explicit on the
+linked table page; confirm current reuse conditions before redistributing KSH
+data. Provider observations can change as sources are revised.
 
-## Dashboard
+The monthly Eurostat dataset can contain multiple categories. The
+data-dependent course exercises select `freq=M`, `c_resid=TOTAL`, `unit=NR`,
+`nace_r2=I551`, and `geo=HU` when those exact codes are available. Inspect the
+columns and categories before adapting this selection. The annual World Bank
+indicators, ECB daily exchange rates, and KSH county/region tables have
+different frequencies or geographic definitions; do not treat them as
+interchangeable or merge them just because dates overlap.
 
-```bash
-streamlit run dashboard/app.py
-```
+## Lecture plan
 
-The dashboard uses processed files only. It provides independent year and month
-filters, exact Eurostat category selectors, a KSH source-observation table,
-annual economic association views and chronological prediction outputs.
-Dashboard totals are never unsafe sums across Eurostat categories. KSH county
-and regional observations are displayed without invented rankings or maps.
+| Notebook | Lecture |
+|---|---|
+| [01](notebooks/01_introduction_to_jupyter_notebooks_and_data_science.ipynb) | Introduction to Jupyter Notebooks, data science concepts, motivational examples |
+| [02](notebooks/02_programming_concepts_and_python_building_blocks.ipynb) | Programming concepts, simple data types, collections, conversion |
+| [03](notebooks/03_streams_control_structures_comprehensions_sorting_and_files.ipynb) | Standard streams, control structures, comprehensions, sorting, file handling |
+| [04](notebooks/04_pandas_1_tabular_data_and_first_inspection.ipynb) | Pandas 1 |
+| [05](notebooks/05_data_visualization_with_matplotlib.ipynb) | Data visualization: Matplotlib |
+| [06](notebooks/06_basics_of_probability.ipynb) | Basics of Probability |
+| [07](notebooks/07_random_variables_correlation_and_linear_regression.ipynb) | Random Variables, Correlation and linear regression |
+| [08](notebooks/08_pandas_2_grouping_reshaping_and_combining_tables.ipynb) | Pandas 2 |
+| [09](notebooks/09_multivariate_linear_regression.ipynb) | Multivariate linear regression |
+| [10](notebooks/10_logistic_regression_and_classification.ipynb) | Logistic Regression, classification |
+| [11](notebooks/11_data_visualization_with_seaborn.ipynb) | Data visualization: Seaborn |
+| [12](notebooks/12_data_visualization_with_plotly.ipynb) | Data visualization: Plotly |
+| [13](notebooks/13_example_project_tell_a_sourced_tourism_story.ipynb) | Example project: a sourced tourism question |
+| [14](notebooks/14_summary_overview_and_review.ipynb) | Summary, overview, and review |
 
-## Notebooks and deliverables
+Each lesson includes explanation, executable examples, and exercises. The
+example project uses the documented Eurostat series only if those processed
+observations are present; it records source context and limitations rather
+than asserting results in advance.
 
-Run notebooks `01` through `06` in order after installing the requirements.
-`reports/project_report.md` and `reports/presentation.md` are the editable
-source text; the corresponding PDFs are generated with:
+## Project history
 
-```bash
-python -m src.generate_deliverables
-```
+The prior six advanced notebooks are preserved under `notebooks/archive/` and
+marked as superseded. The Streamlit dashboard and the report/presentation
+artifacts likewise belong to the previous project scope; they are not required
+for this course. Existing report and presentation files are historical
+materials, not current course findings. The source files are marked
+accordingly. The course does not require the dashboard or PDF-generation
+workflow.
 
-Figures are created in `figures/`. They and raw/processed data are excluded from
-version control by default. Keep approved public datasets local unless their
-license and size justify redistribution.
+## Reproducibility and limitations
 
-## Methods and limitations
-
-The intended analysis includes descriptive statistics, year-over-year
-changes, seasonality and regional comparisons; correlation and regression are
-only performed on aligned series with documented definitions. Prediction uses
-a chronological split, a seasonal-naive baseline and a random forest;
-logistic regression and a shallow decision tree classify high-demand months
-using the training-period median. Predictive performance is not causal
-evidence. The small annual economic series, structural breaks, changing
-statistical definitions, coverage and missing observations limit inference.
-
-## Observed model results
-
-For the exact Eurostat series `freq=M`, `c_resid=TOTAL`, `unit=NR`,
-`nace_r2=I551`, and `geo=HU`, the chronological holdout contains 26 months.
-The seasonal-naive model had MAE 108,174, RMSE 123,191 and R-squared 0.947;
-the random forest had MAE 111,227, RMSE 149,037 and R-squared 0.923. These
-values are in-provider-unit nights and are not evidence of future accuracy.
-The logistic regression classified the training-median threshold with accuracy
-0.923 and F1 0.955; the shallow decision tree achieved accuracy 0.846 and F1
-0.909.
-
-The 11 matched annual observations yield positive simple correlations for the
-tested economic indicators, but simple R-squared values range from 0.0025 to
-0.058 and the fitted four-predictor model has a high condition number
-(3.195 million). It is therefore descriptive only and not suitable for causal
-or stable out-of-sample inference.
-
-Eurostat national observations and KSH county/region observations are not
-equivalent geographic series and must not be summed or directly compared.
-The pipeline reports unavailable or not-run states when dimensions remain
-ambiguous or the sample is too small.
+Notebook outputs are intentionally cleared so learners compute results from
+their own downloaded data. Start from lecture 1, use a fresh kernel, and run
+cells in order. Data-dependent charts and models remain unavailable until the
+official inputs are acquired and successfully processed. Descriptive patterns,
+correlation, and fitted regression models do not establish causal effects.

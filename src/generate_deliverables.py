@@ -1,4 +1,4 @@
-"""Render the evidence-backed report and 12-slide presentation PDFs."""
+"""Render archived report and presentation PDFs from their source files."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def render_report(source: Path, destination: Path) -> None:
             fig = plt.figure(figsize=(8.27, 11.69), facecolor="white")
             fig.text(0.08, 0.96, "\n".join(page), va="top", ha="left",
                      family="DejaVu Sans", fontsize=9.5, linespacing=1.35)
-            fig.text(0.08, 0.035, "Hungary Tourism Analytics | Evidence status: no data acquired",
+            fig.text(0.08, 0.035, "ARCHIVED: previous project scope; see the course README",
                      color="#52616b", fontsize=8)
             pdf.savefig(fig, bbox_inches="tight")
             plt.close(fig)
@@ -53,7 +53,7 @@ def render_slides(source: Path, destination: Path) -> None:
             fig.text(0.08, 0.72, title.strip(), color="#102a43", fontsize=28, weight="bold")
             wrapped = "\n".join(textwrap.wrap(body.strip().replace("\n", " "), width=78))
             fig.text(0.08, 0.57, wrapped, color="#243b53", fontsize=19, va="top", linespacing=1.5)
-            fig.text(0.08, 0.08, "DISCOVER HUNGARY  •  OFFICIAL-SOURCE EMPIRICAL RESULTS",
+            fig.text(0.08, 0.08, "ARCHIVED PROJECT MATERIAL — NOT CURRENT COURSE FINDINGS",
                      color="#627d98", fontsize=10, weight="bold")
             pdf.savefig(fig)
             plt.close(fig)
@@ -63,7 +63,7 @@ def main() -> None:
     REPORTS.mkdir(parents=True, exist_ok=True)
     render_report(REPORTS / "project_report.md", REPORTS / "project_report.pdf")
     render_slides(REPORTS / "presentation.md", REPORTS / "presentation.pdf")
-    print("Rendered report and 12-slide presentation PDFs with evidence-backed results.")
+    print("Rendered archived report and presentation PDFs.")
 
 
 if __name__ == "__main__":

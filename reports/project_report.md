@@ -1,3 +1,11 @@
+# ARCHIVED — superseded by the 14-lecture course
+
+This report documents the previous advanced analytics project and its
+historical, locally computed results. It is not a report of data included with
+the current course checkout, and its empirical values are not current course
+findings. For the student workflow, see the repository README and numbered
+notebooks.
+
 # Hungary Tourism Analytics
 ## Trends, regional differences, seasonality and predictive modelling
 
