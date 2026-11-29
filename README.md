@@ -22,6 +22,21 @@ In Jupyter, open `notebooks/` and run the numbered lessons in order, from
 Restart Kernel and Run All Cells**. Some programming and probability examples
 are explicitly simulated teaching exercises; they are not tourism observations.
 
+## Current course presentation
+
+The student-facing 14-slide, evidence-first course presentation has editable
+source at [`reports/presentation.md`](reports/presentation.md) and generated PDF
+at [`reports/presentation.pdf`](reports/presentation.pdf). It presents the data
+and sources, research question, cleaning and analysis workflow, answer status,
+and verifiable findings; the lecture sequence is background. This checkout has
+no raw or processed source observations, so the presentation states that
+empirical answers are unavailable rather than inventing results. Regenerate it
+from the repository root with:
+
+```bash
+python -m src.generate_deliverables
+```
+
 ## Acquire the official datasets
 
 The repository does not include raw or processed observations. With network
@@ -81,12 +96,11 @@ than asserting results in advance.
 ## Project history
 
 The prior six advanced notebooks are preserved under `notebooks/archive/` and
-marked as superseded. The Streamlit dashboard and the report/presentation
-artifacts likewise belong to the previous project scope; they are not required
-for this course. Existing report and presentation files are historical
-materials, not current course findings. The source files are marked
-accordingly. The course does not require the dashboard or PDF-generation
-workflow.
+marked as superseded. The Streamlit dashboard and `reports/project_report.md`
+remain archived materials from the previous project scope; their historical
+model and result values are not current course findings. The current course
+presentation is the separate 14-slide `reports/presentation.md` and generated
+PDF described above.
 
 ## Reproducibility and limitations
 
