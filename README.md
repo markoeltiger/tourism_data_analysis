@@ -22,17 +22,21 @@ In Jupyter, open `notebooks/` and run the numbered lessons in order, from
 Restart Kernel and Run All Cells**. Some programming and probability examples
 are explicitly simulated teaching exercises; they are not tourism observations.
 
-## Current course presentation
+## Current tourism research presentation
 
 The editable 12-slide PowerPoint is
 [`reports/presentation.pptx`](reports/presentation.pptx); the matching PDF,
 generated Markdown transcript, and three result figures are in `reports/`.
+It follows a research-project presentation arc—question, data, preparation,
+analysis, results, interpretation, and conclusion—with the supplied sample's
+dark cover/conclusion, evidence cards, chart layouts, and results framing.
 Deck content and generation are maintained in
 [`src/generate_deliverables.py`](src/generate_deliverables.py). The deck follows
-the data → question → preparation → answers → findings story and uses a
-verified Eurostat Hungary national monthly series. Its figures show observed
-hotel nights, not simulated examples or historical results from the archived
-project.
+the data → question → analysis → findings story and uses a verified Eurostat
+Hungary national monthly series. Its figures show observed hotel nights, not
+simulated examples or historical results from the archived project. The
+dashboard-style panel is explicitly labeled as an illustrative static preview,
+not a live application.
 
 On a fresh checkout, install `requirements.txt`, acquire the official inputs,
 then generate the presentation from the repository root:
@@ -110,9 +114,9 @@ than asserting results in advance.
 The prior six advanced notebooks are preserved under `notebooks/archive/` and
 marked as superseded. The Streamlit dashboard and `reports/project_report.md`
 remain archived materials from the previous project scope; their historical
-model and result values are not current course findings. The current course
-presentation is the separate 14-slide `reports/presentation.md` and generated
-PDF described above.
+model and result values are not current course findings. The current tourism
+research presentation is the separate 12-slide `reports/presentation.md` and
+generated PDF described above; it is not a lecture-by-lecture course overview.
 
 ## Reproducibility and limitations
 

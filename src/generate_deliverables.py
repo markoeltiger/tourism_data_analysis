@@ -38,16 +38,20 @@ SELECTORS = {
     "geo": "HU",
 }
 
-NAVY = "#17324D"
-INK = "#263B50"
-MUTED = "#65788A"
-TEAL = "#167D83"
-PALE_TEAL = "#E8F3F3"
-ORANGE = "#D66B43"
-PALE_ORANGE = "#F9EEE8"
-PAPER = "#F5F7F9"
-LINE = "#E1E7EC"
+NAVY = "#102B3C"
+INK = "#173246"
+MUTED = "#5C7080"
+TEAL = "#008C88"
+PALE_TEAL = "#EAF3F5"
+ORANGE = "#E8A656"
+PALE_ORANGE = "#E7F4F2"
+PAPER = "#F4F8FA"
+LINE = "#DCE6EA"
 WHITE = "#FFFFFF"
+COVER = "#09202E"
+COVER_PANEL = "#12384B"
+COVER_CARD = "#27596C"
+BLUE = "#437999"
 SLIDE_W = 13.333
 SLIDE_H = 7.5
 
@@ -293,247 +297,16 @@ def _draw_figures(series: pd.DataFrame, stats: dict[str, object]) -> dict[str, P
 
 def _source_note() -> str:
     return (
-        f"Source: European Commission (Eurostat), dataset tour_occ_nim; "
-        f"accessed {ACCESS_DATE}. Unit: number of nights. "
-        "Reuse under the European Commission reuse policy; attribution required, "
-        "third-party rights may apply."
+        f"European Commission (Eurostat), tour_occ_nim; accessed {ACCESS_DATE}. "
+        "Unit: number of nights. Selectors: freq=M, c_resid=TOTAL, unit=NR, "
+        "nace_r2=I551, geo=HU. Reuse under the European Commission policy; "
+        "attribute Eurostat; third-party rights may apply. "
+        f"Table: {EUROSTAT_URL}"
     )
 
 
-def _slides(stats: dict[str, object]) -> list[dict[str, object]]:
-    source = _source_note()
-    return [
-        {
-            "title": "Hungary tourism, through the data lens",
-            "section": "COUNTRY STUDY  /  DATA ANALYSIS",
-            "subtitle": "A sourced look at monthly hotel nights — not an invented tourism story",
-            "narrative": (
-                "What does one consistent official series tell us about the rhythm "
-                "of tourism in Hungary?"
-            ),
-            "metrics": [
-                (str(stats["observations"]), "monthly observations"),
-                (f"{stats['start'].year}–{stats['end'].year}",
-                 f"through {stats['end'].strftime('%B')}"),
-                ("1 series", "national hotel nights"),
-            ],
-            "insight": "A focused, reproducible study built from Eurostat observations.",
-            "source": source,
-        },
-        {
-            "title": "Start with one documented source",
-            "section": "01  /  DATA SOURCES",
-            "subtitle": "The source inventory points us to the data; this deck analyzes one compatible series.",
-            "narrative": (
-                "Eurostat’s monthly tourism table records nights at tourist "
-                "accommodation establishments. We select Hungary’s national "
-                "total for hotels and similar accommodation."
-            ),
-            "metrics": [
-                ("EUROSTAT", "provider"),
-                ("tour_occ_nim", "dataset"),
-                ("Monthly", "frequency"),
-                ("Nights", "unit: number"),
-            ],
-            "insight": (
-                "KSH county data and annual economic indicators are not mixed into "
-                "this national monthly series. No KSH values are redistributed."
-            ),
-            "source": source,
-        },
-        {
-            "title": "Research question: one comparable series",
-            "section": "02  /  RESEARCH QUESTION",
-            "subtitle": "Keep the scope narrow enough that the answer can be checked.",
-            "narrative": (
-                "How did recorded monthly hotel nights in Hungary vary over time "
-                "and across calendar months in the selected Eurostat series?"
-            ),
-            "metrics": [
-                ("TIME", "2015-01 to 2026-09"),
-                ("PLACE", "Hungary (HU)"),
-                ("CATEGORY", "Hotels and similar accommodation"),
-            ],
-            "insight": (
-                "Exact selectors: freq=M · c_resid=TOTAL · unit=NR · "
-                "nace_r2=I551 · geo=HU. This is a question, not a causal claim."
-            ),
-            "source": source,
-        },
-        {
-            "title": "Clean first; then trust the comparison",
-            "section": "03  /  PREPARATION",
-            "subtitle": "From provider response to a validated month-by-month series.",
-            "narrative": (
-                "The pipeline expands the official JSON-stat dimensions, parses "
-                "dates and counts, normalizes category codes, then applies the "
-                "documented series selectors."
-            ),
-            "metrics": [
-                (str(stats["observations"]), "selected months"),
-                ("0", "duplicate months"),
-                ("0", "missing months in coverage"),
-            ],
-            "insight": (
-                f"Continuous coverage: {_format_date(stats['start'])} to "
-                f"{_format_date(stats['end'])}. No missing observations were "
-                "filled or interpolated."
-            ),
-            "source": source,
-        },
-        {
-            "title": "The monthly series has a clear summer crest",
-            "section": "04  /  RESULTS",
-            "subtitle": "All selected monthly observations; the final year is partial.",
-            "figure": "trend",
-            "narrative": (
-                "The line shows observed nights for each month. The highest "
-                f"observation was {_millions(stats['peak_value'])} in "
-                f"{_format_date(stats['peak_period'])}; the lowest was "
-                f"{_millions(stats['low_value'], 3)} in {_format_date(stats['low_period'])}."
-            ),
-            "insight": (
-                "The repeated summer rise is visible across the series. "
-                "The 2026 line ends in September; it is not a full-year total."
-            ),
-            "source": source,
-        },
-        {
-            "title": "Annual totals show a sharp 2020 break",
-            "section": "04  /  RESULTS",
-            "subtitle": "Compare like with like: this chart includes complete calendar years only.",
-            "figure": "annual",
-            "narrative": (
-                f"Total nights fell {_abs_pct(stats['drop_2020_pct'])}% in 2020 "
-                f"versus 2019 ({_millions(stats['annual_2019'])} to "
-                f"{_millions(stats['annual_2020'])}). By 2025 the total was "
-                f"{_millions(stats['annual_2025'])}, "
-                f"{_signed_pct(stats['change_2025_vs_2019_pct'])}% versus 2019."
-            ),
-            "insight": (
-                "These are observed changes over time. The chart alone does not "
-                "identify why they occurred."
-            ),
-            "source": source,
-        },
-        {
-            "title": "August is the strongest average month",
-            "section": "04  /  RESULTS",
-            "subtitle": "Mean by calendar month across 11 complete years, 2015–2025.",
-            "figure": "seasonality",
-            "narrative": (
-                f"August averaged {_millions(stats['aug_mean'])} nights, compared "
-                f"with {_millions(stats['jan_mean'])} in January — "
-                f"{stats['aug_jan_ratio']:.2f} times as many."
-            ),
-            "insight": (
-                "Each bar averages 11 observations. The period includes the "
-                "unusual 2020–2021 years, which also shape the mean."
-            ),
-            "source": source,
-        },
-        {
-            "title": "What is the answer to our question?",
-            "section": "05  /  ANSWERS",
-            "subtitle": "Three findings from the same national series.",
-            "narrative": (
-                "The monthly record shows a recurring summer peak, a large 2020 "
-                "decline in the annual total, and a 2025 total above 2019."
-            ),
-            "metrics": [
-                ("AUGUST", f"{_millions(stats['aug_mean'])} average nights"),
-                ("2020", f"{_abs_pct(stats['drop_2020_pct'])}% below 2019"),
-                ("2025", f"{_signed_pct(stats['change_2025_vs_2019_pct'])}% vs 2019"),
-            ],
-            "insight": (
-                "The 2025 full-year total was also "
-                f"{_signed_pct(stats['change_2025_vs_2015_pct'])}% versus 2015. "
-                "These are descriptive comparisons, not forecasts."
-            ),
-            "source": source,
-        },
-        {
-            "title": "The numbers describe a pattern, not its cause",
-            "section": "06  /  INTERPRETATION",
-            "subtitle": "A useful result stays inside the boundaries of its data.",
-            "narrative": (
-                "We can describe when recorded nights were higher or lower and "
-                "how complete-year totals changed. We cannot infer from this "
-                "series what caused those changes."
-            ),
-            "metrics": [
-                ("OBSERVATIONAL", "not a causal design"),
-                ("NATIONAL", "no county comparisons"),
-                ("HOTELS", "not all accommodation"),
-            ],
-            "insight": (
-                "The count is for hotels and similar accommodation under "
-                "Eurostat category I551, not every visitor, trip, or bed-night "
-                "in Hungary."
-            ),
-            "source": source,
-        },
-        {
-            "title": "What the data cannot tell us",
-            "section": "06  /  LIMITATIONS",
-            "subtitle": "Keep coverage, definitions and uncertainty visible.",
-            "narrative": (
-                "This single national series does not compare regions, identify "
-                "visitor motives, or explain economic and policy effects."
-            ),
-            "metrics": [
-                ("2026", "January–September only"),
-                ("DEFINITION", "Eurostat I551 category"),
-                ("REVISIONS", "provider data may change"),
-            ],
-            "insight": (
-                "Partial 2026 values are shown month by month but excluded from "
-                "full-year totals. No other frequency or geography is merged."
-            ),
-            "source": source,
-        },
-        {
-            "title": "The 14-lecture toolkit behind the story",
-            "section": "07  /  COURSE CONNECTION",
-            "subtitle": "From beginner Python to an evidence-led tourism analysis.",
-            "narrative": (
-                "Students move from notebooks and programming fundamentals to "
-                "data cleaning, visual explanation, introductory models, and a "
-                "sourced project."
-            ),
-            "metrics": [
-                ("01–04", "Jupyter · Python · Pandas"),
-                ("05–08", "Charts · probability · tidy data"),
-                ("09–12", "Regression · classification · visuals"),
-                ("13–14", "Sourced project · review"),
-            ],
-            "insight": (
-                "Exercises marked as simulations teach methods; they are not "
-                "tourism observations and are not used in these results."
-            ),
-            "source": source,
-        },
-        {
-            "title": "Source notes & reproducibility",
-            "section": "08  /  REFERENCE",
-            "subtitle": "A result is useful when another learner can trace and reproduce it.",
-            "narrative": (
-                "Download and process the official sources, then regenerate "
-                "the editable deck, figures and PDF from the repository root."
-            ),
-            "metrics": [
-                ("1", "run `python -m src.run_pipeline`"),
-                ("2", "run `python -m src.generate_deliverables`"),
-                ("3", "open the PPTX or review the PDF"),
-            ],
-            "insight": (
-                "The exact source URL and checksum are logged with the "
-                "dataset inventory; selected category codes are "
-                "freq=M, c_resid=TOTAL, unit=NR, nace_r2=I551, geo=HU."
-            ),
-            "source": f"{source} Table: {EUROSTAT_URL}",
-        },
-    ]
+def _brief_source() -> str:
+    return "Source: Eurostat, tour_occ_nim · Hungary · number of nights"
 
 
 def _abs_pct(value: float) -> str:
@@ -544,16 +317,226 @@ def _signed_pct(value: float) -> str:
     return f"{value:+.1f}"
 
 
+def _slides(stats: dict[str, object]) -> list[dict[str, object]]:
+    source = _source_note()
+    short_source = _brief_source()
+    return [
+        {
+            "title": "Hungary tourism: monthly hotel nights",
+            "section": "TOURISM DATA ANALYSIS",
+            "layout": "cover",
+            "subtitle": "A descriptive study of seasonality, disruption and recovery",
+            "story": "Official Eurostat observations · Hungary · hotels and similar accommodation",
+            "cards": [
+                (f"{stats['start'].year}–{stats['end'].year}", "monthly span"),
+                (str(stats["observations"]), "monthly observations"),
+                ("HU", "national series"),
+            ],
+            "source": short_source,
+        },
+        {
+            "title": "Research question",
+            "section": "RESEARCH QUESTION",
+            "layout": "question",
+            "subtitle": "One comparable series; three descriptive comparisons.",
+            "story": (
+                "How did recorded monthly hotel nights in Hungary vary over time "
+                "and across calendar months?"
+            ),
+            "questions": [
+                ("01", "What month-to-month pattern appears in the series?"),
+                ("02", "How did complete-year totals change around 2020 and 2025?"),
+                ("03", "How do average August and January nights compare?"),
+            ],
+            "finding": "Observational data · country-level total · no causal claim",
+            "source": short_source,
+        },
+        {
+            "title": "One official source, one consistent definition",
+            "section": "DATA SOURCES",
+            "layout": "sources",
+            "subtitle": "The deck analyzes a single Eurostat monthly series.",
+            "story": "Monthly nights spent at tourist accommodation establishments.",
+            "cards": [
+                ("01", "EUROSTAT", "European Commission · dataset tour_occ_nim"),
+                ("02", "SELECTED MEASURE", "Hotels and similar accommodation · I551"),
+                ("03", "SCOPE", "Hungary (HU) · monthly · nights (NR)"),
+            ],
+            "finding": (
+                "Exact selectors: freq=M · c_resid=TOTAL · unit=NR · "
+                "nace_r2=I551 · geo=HU. No KSH values or unlike frequencies are mixed."
+            ),
+            "source": source,
+        },
+        {
+            "title": "From source response to an analysis-ready series",
+            "section": "DATA INTEGRATION",
+            "layout": "steps",
+            "subtitle": "A reproducible preparation sequence keeps the comparison consistent.",
+            "story": "One row per month, with the original observed night count.",
+            "steps": [
+                ("1", "Acquire", "Retrieve the official Eurostat JSON-stat response."),
+                ("2", "Expand", "Parse dimensions, month labels and numeric values."),
+                ("3", "Select", "Apply the five documented category codes."),
+                ("4", "Validate", "Check month continuity, duplicates and nonnegative counts."),
+            ],
+            "finding": "Output schema: period + nights · no filling or interpolation",
+            "source": short_source,
+        },
+        {
+            "title": "We checked the data before comparing",
+            "section": "DATA QUALITY",
+            "layout": "quality",
+            "subtitle": "The source contains a continuous national monthly series.",
+            "story": "Coverage: January 2015 to September 2026.",
+            "cards": [
+                (str(stats["observations"]), "selected monthly observations"),
+                ("0", "duplicate months"),
+                ("0", "missing months within coverage"),
+            ],
+            "finding": (
+                "132 months form 11 complete years (2015–2025). The nine observed "
+                "months of 2026 are partial and excluded from full-year comparisons."
+            ),
+            "source": short_source,
+        },
+        {
+            "title": "What does the monthly series look like?",
+            "section": "EXPLORATORY ANALYSIS",
+            "layout": "trend",
+            "subtitle": "Monthly observations show the full seasonal shape; 2026 ends in September.",
+            "figure": "trend",
+            "story": (
+                f"The highest observation was {_millions(stats['peak_value'])} "
+                f"in {_format_date(stats['peak_period'])}."
+            ),
+            "finding": (
+                f"The lowest was {_millions(stats['low_value'], 3)} in "
+                f"{_format_date(stats['low_period'])}. A recurring summer rise is "
+                "visible; the chart does not explain its causes."
+            ),
+            "source": short_source,
+        },
+        {
+            "title": "Two different patterns in the data",
+            "section": "COMPARATIVE ANALYSIS",
+            "layout": "paired",
+            "subtitle": "Full-year totals and month-of-year averages answer different questions.",
+            "story": "The annual series captures disruption and recovery; calendar-month averages reveal seasonality.",
+            "figure": "annual",
+            "figure2": "seasonality",
+            "captions": [
+                ("ANNUAL TOTALS", f"2020: −{_abs_pct(stats['drop_2020_pct'])}% vs 2019"),
+                ("MONTHLY AVERAGES", f"August / January: {stats['aug_jan_ratio']:.2f}×"),
+            ],
+            "finding": (
+                "Annual totals use complete years only. Month averages use 11 "
+                "observations per calendar month, 2015–2025."
+            ),
+            "source": short_source,
+        },
+        {
+            "title": "How we made fair comparisons",
+            "section": "ANALYTICAL APPROACH",
+            "layout": "steps",
+            "subtitle": "We compared like periods from the same selected series.",
+            "story": "No regression or forecasting model was fitted; the question is descriptive.",
+            "steps": [
+                ("01", "Fix the series", "Keep geography, frequency, unit and accommodation constant."),
+                ("02", "Sum full years", "Add January–December values for each complete year."),
+                ("03", "Average by month", "Compare each calendar month across 2015–2025."),
+                ("04", "Limit interpretation", "Describe observed differences; do not infer causes."),
+            ],
+            "finding": "The partial 2026 year is not treated as an annual total.",
+            "source": short_source,
+        },
+        {
+            "title": "Main results",
+            "section": "RESULTS",
+            "layout": "results",
+            "subtitle": "Every comparison is calculated from the selected Eurostat series.",
+            "story": "Nights are shown in millions; the figures use the same national hotel definition.",
+            "rows": [
+                ("2019 → 2020", "Full-year nights", "25.81m → 11.00m", f"−{_abs_pct(stats['drop_2020_pct'])}%"),
+                ("2019 → 2025", "Full-year nights", f"{_millions(stats['annual_2019'])} → {_millions(stats['annual_2025'])}", f"{_signed_pct(stats['change_2025_vs_2019_pct'])}%"),
+                ("January → August", "Mean monthly nights", f"{_millions(stats['jan_mean'])} → {_millions(stats['aug_mean'])}", f"{stats['aug_jan_ratio']:.2f}×"),
+            ],
+            "finding": "Annual totals use full calendar years; monthly means use 11 years of observations.",
+            "source": short_source,
+        },
+        {
+            "title": "What can — and cannot — be concluded",
+            "section": "INTERPRETATION",
+            "layout": "interpretation",
+            "subtitle": "The result is useful when its boundaries are clear.",
+            "story": "The series supports descriptive comparisons of recorded hotel nights.",
+            "left": [
+                "A sharp 2020 decline and 2025 total slightly above 2019.",
+                "A large average difference between August and January.",
+                "A consistent national measure for hotels and similar accommodation.",
+            ],
+            "right": [
+                "Why tourism changed, or what caused the recovery.",
+                "Visitor counts, trip purposes, spending or all accommodation.",
+                "Regional differences; the selected series is national.",
+            ],
+            "finding": (
+                "2026 is partial through September. Eurostat definitions and values "
+                "can be revised; these are not forecasts."
+            ),
+            "source": short_source,
+        },
+        {
+            "title": "A practical way to explore the data",
+            "section": "REPRODUCIBLE WORKFLOW",
+            "layout": "explorer",
+            "subtitle": "An illustrative static analysis preview — not a live dashboard.",
+            "story": "The same series can be regenerated from the course repository.",
+            "figure": "trend",
+            "cards": [
+                ("INPUT", "Official Eurostat response"),
+                ("FILTER", "HU · monthly · I551"),
+                ("CHECK", "Continuous month index"),
+                ("OUTPUT", "Figures · editable deck · PDF"),
+            ],
+            "finding": (
+                "Run `python -m src.run_pipeline`, then "
+                "`python -m src.generate_deliverables` from the repository root."
+            ),
+            "source": short_source,
+        },
+        {
+            "title": "What did we learn?",
+            "section": "MAJOR FINDINGS",
+            "layout": "conclusion",
+            "subtitle": "Three verified findings from one consistent series.",
+            "story": "Monthly observations tell a clear descriptive story; they do not establish causes.",
+            "findings": [
+                (f"2020 full-year hotel nights fell {_abs_pct(stats['drop_2020_pct'])}% vs 2019.", ""),
+                (f"2025 finished {_signed_pct(stats['change_2025_vs_2019_pct'])}% above 2019.", ""),
+                (f"August averaged {stats['aug_jan_ratio']:.2f}× January nights (2015–2025).", ""),
+            ],
+            "source": short_source,
+        },
+    ]
+
+
+def _encode_records(records: list[tuple[str, ...]], separator: str = " :: ") -> str:
+    return " || ".join(
+        separator.join(str(item) for item in record if str(item))
+        for record in records
+    )
+
+
 def _draw_markdown(slides: list[dict[str, object]], figures: dict[str, Path]) -> None:
     lines = [
-        "# Hungary Tourism Data Science",
-        "## Official Eurostat results: data → question → methods → findings",
+        "# Hungary Tourism Research Presentation",
+        "## A 12-slide Eurostat study: question, data, analysis and findings",
         "",
-        "This generated slide transcript and the editable PowerPoint/PDF use "
-        "the official Eurostat national monthly series selected below. Deck "
-        "copy and generation are maintained in `src/generate_deliverables.py`. "
-        "The charts contain observed data, not simulations. No KSH values or "
-        "archived legacy model results are used.",
+        "This editable presentation follows the visual and storytelling structure "
+        "of the supplied research-project example, using tourism content only. "
+        "It is based on one official Eurostat series; the figures contain observed "
+        "data, not simulations. No KSH values or archived legacy model results are used.",
         "",
     ]
     for index, slide in enumerate(slides, start=1):
@@ -561,29 +544,41 @@ def _draw_markdown(slides: list[dict[str, object]], figures: dict[str, Path]) ->
             [
                 f"### Slide {index} — {slide['title']}",
                 f"**Section:** {slide['section']}",
+                f"**Layout:** {slide['layout']}",
                 f"**Subtitle:** {slide['subtitle']}",
-                f"**Story:** {slide['narrative']}",
+                f"**Story:** {slide['story']}",
             ]
         )
-        if slide.get("figure"):
-            figure = str(slide["figure"])
-            lines.append(f"**Figure:** `figures/{figures[figure].name}`")
-            lines.append(f"**Finding:** {slide['insight']}")
-        else:
-            lines.append(f"**Evidence:** {slide['insight']}")
-            if slide.get("metrics"):
+        for field in ("cards", "questions", "steps", "captions", "rows", "left", "right", "findings"):
+            if slide.get(field):
                 lines.append(
-                    "**Evidence cards:** "
-                    + " || ".join(f"{value} — {label}" for value, label in slide["metrics"])
+                    f"**{field.title()}:** "
+                    + _encode_records(
+                        [
+                            tuple(item) if isinstance(item, (tuple, list)) else (str(item),)
+                            for item in slide[field]
+                        ]
+                    )
                 )
+        for figure_field in ("figure", "figure2"):
+            if slide.get(figure_field):
+                figure = str(slide[figure_field])
+                label = "Figure" if figure_field == "figure" else "Figure 2"
+                lines.append(f"**{label}:** `figures/{figures[figure].name}`")
+        if slide.get("finding"):
+            lines.append(f"**Finding:** {slide['finding']}")
         lines.extend([f"**Source:** {slide['source']}", ""])
     SOURCE.write_text("\n".join(lines), encoding="utf-8")
 
 
 def _parse_slides(markdown: str) -> list[dict[str, str]]:
-    sections = [section.strip() for section in markdown.split("### Slide ")[1:] if section.strip()]
+    sections = [
+        section.strip()
+        for section in markdown.split("### Slide ")[1:]
+        if section.strip()
+    ]
     slides = []
-    required = ("Section", "Subtitle", "Story", "Source")
+    required = ("Section", "Layout", "Subtitle", "Story", "Source")
     for index, section in enumerate(sections, start=1):
         title, _, body = section.partition("\n")
         slide: dict[str, str] = {"title": title.strip()}
@@ -593,7 +588,9 @@ def _parse_slides(markdown: str) -> list[dict[str, str]]:
                 slide[label.strip().strip("*")] = value.strip().lstrip("* ").rstrip("* ")
         missing = [key for key in required if not slide.get(key)]
         if missing:
-            raise ValueError(f"Slide {index} is missing required fields: {', '.join(missing)}")
+            raise ValueError(
+                f"Slide {index} is missing required fields: {', '.join(missing)}"
+            )
         if not title.strip().startswith(f"{index} — "):
             raise ValueError(f"Slide {index} is not in numbered presentation order")
         slides.append(slide)
@@ -602,133 +599,351 @@ def _parse_slides(markdown: str) -> list[dict[str, str]]:
     return slides
 
 
+def _records(slide: dict[str, str], field: str, separator: str = " :: ") -> list[list[str]]:
+    return [
+        [part.strip() for part in item.split(separator)]
+        for item in slide.get(field.title(), "").split(" || ")
+        if item.strip()
+    ]
+
+
 def _wrap(text: str, width: int) -> str:
     return textwrap.fill(text, width=width, break_long_words=False, break_on_hyphens=False)
 
 
-def _render_pdf(slides: list[dict[str, str]], figures: dict[str, Path]) -> None:
-    with PdfPages(REPORTS / "presentation.pdf") as pdf:
-        for index, slide in enumerate(slides, start=1):
-            fig = plt.figure(figsize=(SLIDE_W, SLIDE_H), facecolor=PAPER)
-            fig.text(0.055, 0.94, "HUNGARY TOURISM  /  DATA ANALYSIS",
-                     fontsize=9, color=MUTED, weight="bold")
-            fig.text(0.945, 0.94, slide["Section"].upper(),
-                     fontsize=8.5, color=TEAL, weight="bold", ha="right")
-            fig.text(0.055, 0.835, slide["title"].split(" — ", 1)[1],
-                     fontsize=25, color=NAVY, weight="bold", va="top")
-            fig.text(0.055, 0.755, _wrap(slide["Subtitle"], 110),
-                     fontsize=11, color=MUTED, va="top")
-            fig.patches.append(FancyBboxPatch(
-                (0.055, 0.722), 0.89, 0.003, transform=fig.transFigure,
-                boxstyle="round,pad=0", facecolor=LINE, edgecolor="none",
-            ))
+class _PptxCanvas:
+    def __init__(self, slide):
+        self.slide = slide
 
-            figure_name = slide.get("Figure")
-            if figure_name:
-                figure_id = figure_name.strip("`").split("/")[-1].removesuffix(".png")
-                figure_key = next(
-                    key for key, path in figures.items() if path.stem == figure_id
-                )
-                ax = fig.add_axes((0.055, 0.19, 0.63, 0.48))
-                ax.imshow(plt.imread(figures[figure_key]))
-                ax.axis("off")
-                fig.patches.append(FancyBboxPatch(
-                    (0.71, 0.25), 0.235, 0.37, transform=fig.transFigure,
-                    boxstyle="round,pad=0.018,rounding_size=0.018",
-                    facecolor=WHITE, edgecolor=LINE, linewidth=0.7,
-                ))
-                fig.text(0.735, 0.565, "WHAT STANDS OUT",
-                         fontsize=9, color=TEAL, weight="bold")
-                fig.text(0.735, 0.52, _wrap(slide["Story"], 35),
-                         fontsize=12, color=INK, va="top", linespacing=1.4)
-                fig.text(0.735, 0.375, _wrap(slide["Finding"], 35),
-                         fontsize=10, color=MUTED, va="top", linespacing=1.4)
-            else:
-                fig.text(0.07, 0.64, _wrap(slide["Story"], 45),
-                         fontsize=16 if index == 1 else 14,
-                         color=NAVY, va="top", linespacing=1.5)
-                metrics = slide.get("Evidence cards", "")
-                cards = [part.strip() for part in metrics.split(" || ") if part.strip()]
-                if cards:
-                    cols = 2 if len(cards) > 2 else len(cards)
-                    x0, width, gap = 0.52, 0.41, 0.018
-                    card_w = (width - (cols - 1) * gap) / cols
-                    card_h = 0.16
-                    y_start = 0.58
-                    for j, card in enumerate(cards):
-                        col, row = j % cols, j // cols
-                        x, y = x0 + col * (card_w + gap), y_start - row * (card_h + 0.035)
-                        lead, _, detail = card.partition(" — ")
-                        fig.patches.append(FancyBboxPatch(
-                            (x, y), card_w, card_h, transform=fig.transFigure,
-                            boxstyle="round,pad=0.012,rounding_size=0.014",
-                            facecolor=PALE_TEAL if j % 2 == 0 else WHITE,
-                            edgecolor=LINE, linewidth=0.7,
-                        ))
-                        fig.text(x + 0.012, y + card_h - 0.04, lead,
-                                 fontsize=10.5, color=TEAL, weight="bold", va="top")
-                        fig.text(x + 0.012, y + card_h - 0.078, _wrap(detail, 20),
-                                 fontsize=8.5, color=INK, va="top")
-                if slide.get("Evidence"):
-                    fig.patches.append(FancyBboxPatch(
-                        (0.07, 0.18), 0.86, 0.13, transform=fig.transFigure,
-                        boxstyle="round,pad=0.012,rounding_size=0.014",
-                        facecolor=WHITE, edgecolor=LINE, linewidth=0.7,
-                    ))
-                    fig.text(0.09, 0.272, "EVIDENCE CHECK",
-                             fontsize=8.5, color=TEAL, weight="bold", va="top")
-                    fig.text(0.09, 0.235, _wrap(slide["Evidence"], 120),
-                             fontsize=8.5, color=MUTED, va="top")
+    def rect(self, x, y, w, h, fill, line=None, rounded=False):
+        shape = self.slide.shapes.add_shape(
+            MSO_SHAPE.ROUNDED_RECTANGLE if rounded else MSO_SHAPE.RECTANGLE,
+            Inches(x), Inches(y), Inches(w), Inches(h),
+        )
+        shape.fill.solid()
+        shape.fill.fore_color.rgb = _rgb(fill)
+        if line:
+            shape.line.color.rgb = _rgb(line)
+            shape.line.width = Pt(0.8)
+        else:
+            shape.line.fill.background()
+        return shape
 
-            fig.text(0.055, 0.09, _wrap(slide["Source"], 155),
-                     fontsize=6.5, color=MUTED, va="bottom")
-            fig.text(0.945, 0.035, f"{index:02d}  /  12",
-                     fontsize=8, color=MUTED, ha="right")
-            pdf.savefig(fig)
-            plt.close(fig)
+    def text(self, value, x, y, w, h, size=12, color=INK, bold=False, align="left"):
+        box = self.slide.shapes.add_textbox(
+            Inches(x), Inches(y), Inches(w), Inches(h)
+        )
+        frame = box.text_frame
+        frame.clear()
+        frame.word_wrap = True
+        frame.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
+        frame.margin_left = Inches(0.02)
+        frame.margin_right = Inches(0.02)
+        frame.margin_top = Inches(0.01)
+        frame.margin_bottom = Inches(0.01)
+        frame.vertical_anchor = MSO_ANCHOR.TOP
+        paragraph = frame.paragraphs[0]
+        paragraph.alignment = {
+            "left": PP_ALIGN.LEFT,
+            "center": PP_ALIGN.CENTER,
+            "right": PP_ALIGN.RIGHT,
+        }[align]
+        paragraph.space_after = Pt(0)
+        run = paragraph.add_run()
+        run.text = value
+        run.font.name = "Aptos"
+        run.font.size = Pt(size)
+        run.font.bold = bold
+        run.font.color.rgb = _rgb(color)
+        return box
+
+    def image(self, path, x, y, w, h):
+        self.slide.shapes.add_picture(
+            str(path), Inches(x), Inches(y), width=Inches(w), height=Inches(h)
+        )
+
+
+class _MatplotlibCanvas:
+    def __init__(self, fig):
+        self.fig = fig
+
+    def rect(self, x, y, w, h, fill, line=None, rounded=False):
+        left, bottom = x / SLIDE_W, 1 - (y + h) / SLIDE_H
+        self.fig.patches.append(
+            FancyBboxPatch(
+                (left, bottom),
+                w / SLIDE_W,
+                h / SLIDE_H,
+                transform=self.fig.transFigure,
+                boxstyle="round,pad=0.002,rounding_size=0.012" if rounded else "square,pad=0",
+                facecolor=fill,
+                edgecolor=line or fill,
+                linewidth=0.8 if line else 0,
+            )
+        )
+
+    def text(self, value, x, y, w, h, size=12, color=INK, bold=False, align="left"):
+        chars = max(8, int(w * 72 / (size * 0.53)))
+        wrapped = "\n".join(
+            _wrap(paragraph, chars) if paragraph else ""
+            for paragraph in value.splitlines()
+        )
+        anchor_x = x if align == "left" else x + w / 2 if align == "center" else x + w
+        self.fig.text(
+            anchor_x / SLIDE_W,
+            1 - y / SLIDE_H,
+            wrapped,
+            fontsize=size,
+            color=color,
+            fontname="DejaVu Sans",
+            weight="bold" if bold else "normal",
+            ha=align,
+            va="top",
+            linespacing=1.16,
+        )
+
+    def image(self, path, x, y, w, h):
+        ax = self.fig.add_axes(
+            (x / SLIDE_W, 1 - (y + h) / SLIDE_H, w / SLIDE_W, h / SLIDE_H)
+        )
+        ax.set_zorder(2)
+        ax.imshow(plt.imread(path), aspect="auto")
+        ax.axis("off")
 
 
 def _rgb(value: str) -> RGBColor:
     return RGBColor.from_string(value.lstrip("#"))
 
 
-def _add_text(slide, text: str, x: float, y: float, w: float, h: float,
-              size: int = 12, color: str = INK, bold: bool = False,
-              align=PP_ALIGN.LEFT):
-    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
-    frame = box.text_frame
-    frame.clear()
-    frame.word_wrap = True
-    frame.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
-    frame.margin_left = Inches(0)
-    frame.margin_right = Inches(0)
-    frame.margin_top = Inches(0)
-    frame.margin_bottom = Inches(0)
-    frame.vertical_anchor = MSO_ANCHOR.TOP
-    paragraph = frame.paragraphs[0]
-    paragraph.alignment = align
-    paragraph.space_after = Pt(0)
-    run = paragraph.add_run()
-    run.text = text
-    run.font.name = "Arial"
-    run.font.size = Pt(size)
-    run.font.bold = bold
-    run.font.color.rgb = _rgb(color)
-    return box
+def _figure_path(slide: dict[str, str], field: str, figures: dict[str, Path]) -> Path:
+    figure_id = Path(slide[field].strip("`")).stem
+    for path in figures.values():
+        if path.stem == figure_id or path.stem == slide[field]:
+            return path
+    raise ValueError(f"Slide figure {slide[field]!r} is not available")
 
 
-def _add_card(slide, value: str, label: str, x: float, y: float, w: float, h: float, order: int):
-    shape = slide.shapes.add_shape(
-        MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h)
-    )
-    shape.fill.solid()
-    shape.fill.fore_color.rgb = _rgb(PALE_TEAL if order % 2 == 0 else WHITE)
-    shape.line.color.rgb = _rgb(LINE)
-    shape.line.width = Pt(0.8)
-    _add_text(slide, value, x + 0.18, y + 0.14, w - 0.36, 0.35,
-              size=18, color=TEAL, bold=True)
-    _add_text(slide, label, x + 0.18, y + 0.54, w - 0.36, h - 0.64,
-              size=10, color=INK)
+def _common_header(canvas, content: dict[str, str], index: int) -> None:
+    canvas.rect(0, 0, SLIDE_W, 0.09, TEAL)
+    canvas.text(content["Section"].upper(), 0.68, 0.34, 6.0, 0.22, 10, TEAL, True)
+    canvas.text(content["title"].split(" — ", 1)[1], 0.66, 0.81, 12.0, 0.52, 28, NAVY, True)
+    canvas.text(content["Subtitle"], 0.68, 1.39, 11.95, 0.35, 12, MUTED)
+    canvas.text("HUNGARY TOURISM  /  DATA ANALYSIS  /  EUROSTAT", 0.67, 7.18, 8.5, 0.16, 8, MUTED, True)
+    canvas.text(f"{index:02d}  /  12", 11.78, 7.16, 0.88, 0.18, 9, MUTED, False, "right")
+
+
+def _draw_cover(canvas, content: dict[str, str]) -> None:
+    canvas.rect(0, 0, SLIDE_W, SLIDE_H, COVER)
+    canvas.rect(0, 0, 0.14, SLIDE_H, ORANGE)
+    canvas.rect(10.44, 0, SLIDE_W - 10.44, SLIDE_H, COVER_PANEL)
+    canvas.rect(0.68, 0.63, 2.7, 0.32, TEAL, rounded=True)
+    canvas.text("TOURISM DATA ANALYSIS", 0.84, 0.69, 2.42, 0.2, 10, WHITE, True)
+    canvas.text("HUNGARY", 0.83, 1.61, 8.8, 0.63, 36, WHITE, True)
+    canvas.text("MONTHLY HOTEL NIGHTS", 0.83, 2.28, 9.4, 0.72, 32, WHITE, True)
+    canvas.text(content["Subtitle"], 0.85, 3.11, 9.7, 0.48, 17, "#C5D7E0")
+    cards = _records(content, "Cards")
+    positions = [(0.84, 2.7), (3.8, 2.8), (6.86, 2.8)]
+    for (value, label), (x, w) in zip(cards, positions):
+        canvas.rect(x, 3.99, w, 0.48, COVER_CARD, rounded=True)
+        canvas.text(f"{value}  ·  {label}", x + 0.12, 4.11, w - 0.24, 0.24, 10, WHITE, True)
+    canvas.text(content["Story"], 0.92, 5.28, 9.6, 0.7, 18, "#E3EEF2", True)
+    canvas.text(content["Source"], 0.94, 6.52, 9.3, 0.28, 9, "#B7CBD5")
+
+
+def _draw_conclusion(canvas, content: dict[str, str]) -> None:
+    canvas.rect(0, 0, SLIDE_W, SLIDE_H, COVER)
+    canvas.rect(0, 0, 0.16, SLIDE_H, TEAL)
+    canvas.text(content["title"].split(" — ", 1)[1], 0.9, 1.28, 10.86, 0.64, 34, WHITE, True)
+    for index, record in enumerate(_records(content, "Findings")):
+        finding = record[0]
+        y = 2.42 + index * 0.99
+        canvas.rect(0.88, y, 11.53, 0.79, "#173B4C", rounded=True)
+        canvas.text(f"{index + 1:02d}", 1.08, y + 0.18, 0.55, 0.35, 17, ORANGE, True)
+        canvas.text(finding, 1.82, y + 0.18, 10.17, 0.46, 18, WHITE, True)
+    canvas.text("Thank you", 0.91, 6.05, 11.3, 0.56, 30, WHITE, True)
+    canvas.text(content["Source"], 0.94, 6.9, 10.6, 0.2, 8, "#B7CBD5")
+
+
+def _draw_slide(canvas, content: dict[str, str], index: int, figures: dict[str, Path]) -> None:
+    layout = content["Layout"].lower()
+    if layout == "cover":
+        _draw_cover(canvas, content)
+        return
+    if layout == "conclusion":
+        _draw_conclusion(canvas, content)
+        return
+
+    _common_header(canvas, content, index)
+    story = content["Story"]
+    finding = content.get("Finding", "")
+
+    if layout == "question":
+        canvas.rect(0.69, 2.13, 4.1, 3.56, NAVY, rounded=True)
+        canvas.text("THE CENTRAL QUESTION", 0.98, 2.46, 3.48, 0.28, 12, ORANGE, True)
+        canvas.text(story, 0.98, 2.98, 3.47, 1.92, 23, WHITE, True)
+        for i, (number, question) in enumerate(_records(content, "Questions")):
+            y = 2.11 + i * 1.2
+            canvas.rect(5.15, y, 7.45, 1.04, WHITE, LINE, True)
+            canvas.rect(5.42, y + 0.29, 0.63, 0.36, TEAL, rounded=True)
+            canvas.text(number, 5.42, y + 0.34, 0.63, 0.22, 10, WHITE, True, "center")
+            canvas.text(question, 6.3, y + 0.2, 5.95, 0.65, 17, NAVY, i == 2)
+        canvas.rect(5.17, 6.17, 4.7, 0.36, PALE_TEAL, rounded=True)
+        canvas.text(finding, 5.33, 6.23, 4.45, 0.23, 10, TEAL, True)
+
+    elif layout == "sources":
+        accents = [TEAL, BLUE, ORANGE]
+        for i, (number, heading, detail) in enumerate(_records(content, "Cards")):
+            x = 0.68 + i * 4.25
+            canvas.rect(x, 2.13, 3.88, 3.86, WHITE, LINE, True)
+            canvas.rect(x, 2.13, 3.88, 0.14, accents[i])
+            canvas.text(number, x + 0.23, 2.5, 3.4, 0.45, 24, accents[i], True)
+            canvas.text(heading, x + 0.23, 3.13, 3.4, 0.36, 16, NAVY, True)
+            canvas.text(detail, x + 0.23, 3.68, 3.4, 1.1, 14, INK)
+        canvas.rect(0.81, 6.3, 11.7, 0.42, NAVY, rounded=True)
+        canvas.text(finding, 0.98, 6.37, 11.35, 0.27, 11, WHITE, True)
+
+    elif layout == "steps":
+        steps = _records(content, "Steps")
+        for i, (number, heading, detail) in enumerate(steps):
+            x = 0.72 + i * 3.14
+            accent = ORANGE if i == 3 else TEAL
+            canvas.rect(x, 2.24, 2.9, 2.52, WHITE, LINE, True)
+            canvas.rect(x, 2.24, 2.9, 0.1, accent)
+            canvas.text(number, x + 0.21, 2.62, 2.45, 0.5, 24, accent, True)
+            canvas.text(heading, x + 0.21, 3.3, 2.47, 0.38, 17, NAVY, True)
+            canvas.text(detail, x + 0.21, 3.83, 2.47, 0.72, 12, INK)
+            if i < 3:
+                canvas.text("›", x + 2.96, 3.13, 0.18, 0.4, 19, MUTED, True, "center")
+        canvas.rect(1.33, 5.36, 10.66, 0.86, NAVY, rounded=True)
+        canvas.text(story, 1.6, 5.53, 10.1, 0.26, 13, WHITE, True, "center")
+        canvas.text(finding, 1.55, 5.88, 10.25, 0.22, 10, "#C5D7E0", False, "center")
+
+    elif layout == "quality":
+        cards = _records(content, "Cards")
+        for i, (value, label) in enumerate(cards):
+            x = 0.71 + i * 4.24
+            canvas.rect(x, 2.15, 3.9, 2.27, WHITE, LINE, True)
+            canvas.text(value, x + 0.13, 2.41, 3.62, 0.73, 32, NAVY, True)
+            canvas.text(label.upper(), x + 0.13, 3.31, 3.62, 0.31, 12, TEAL, True)
+            canvas.text("Validated monthly series", x + 0.13, 3.78, 3.62, 0.28, 11, MUTED)
+        canvas.rect(0.76, 4.99, 11.84, 1.1, PALE_TEAL, rounded=True)
+        canvas.text("COMPLETE YEARS", 1.04, 5.19, 2.35, 0.25, 11, TEAL, True)
+        canvas.text(finding, 3.35, 5.16, 8.9, 0.62, 12, INK)
+
+    elif layout == "trend":
+        canvas.rect(0.7, 2.2, 8.0, 3.98, WHITE, LINE, True)
+        canvas.image(_figure_path(content, "Figure", figures), 1.06, 2.2, 7.28, 4.0)
+        canvas.rect(9.0, 2.2, 3.62, 3.98, WHITE, LINE, True)
+        canvas.text("WHAT STANDS OUT", 9.25, 2.52, 3.12, 0.3, 12, TEAL, True)
+        canvas.text(story, 9.25, 3.03, 3.12, 1.0, 17, NAVY, True)
+        canvas.text(finding, 9.25, 4.25, 3.12, 1.27, 12, MUTED)
+
+    elif layout == "paired":
+        for i, (figure_field, caption) in enumerate(
+            (("Figure", _records(content, "Captions")[0]),
+             ("Figure 2", _records(content, "Captions")[1]))
+        ):
+            x = 0.7 + i * 6.05
+            canvas.rect(x, 2.1, 5.8, 3.98, WHITE, LINE, True)
+            canvas.image(_figure_path(content, figure_field, figures), x + 0.1, 2.25, 5.6, 3.08)
+            canvas.text(caption[0], x + 0.2, 5.47, 5.35, 0.27, 11, NAVY, True)
+            canvas.text(caption[1], x + 0.2, 5.76, 5.35, 0.24, 10, TEAL, True)
+        canvas.text(finding, 0.82, 6.35, 11.7, 0.35, 10, MUTED)
+
+    elif layout == "results":
+        canvas.rect(0.8, 2.05, 11.75, 0.55, NAVY, rounded=True)
+        headers = [("COMPARISON", 1.0, 2.0), ("MEASURE", 3.18, 2.0),
+                   ("OBSERVED VALUES", 5.45, 3.65), ("CHANGE", 9.55, 2.6)]
+        for label, x, w in headers:
+            canvas.text(label, x, 2.22, w, 0.2, 10, WHITE, True)
+        for i, row in enumerate(_records(content, "Rows")):
+            y = 2.68 + i * 0.78
+            canvas.rect(0.8, y, 11.75, 0.68, PALE_TEAL if i == 1 else WHITE, LINE)
+            positions = [(1.0, 2.0), (3.18, 2.0), (5.45, 3.65), (9.55, 2.6)]
+            for cell, (x, w) in zip(row, positions):
+                canvas.text(cell, x, y + 0.18, w, 0.34, 13, TEAL if x == 9.55 else NAVY, x in (1.0, 9.55))
+        canvas.rect(0.81, 5.78, 11.74, 0.62, PALE_TEAL, rounded=True)
+        canvas.text(finding, 1.04, 5.96, 11.2, 0.28, 11, INK, True)
+
+    elif layout == "interpretation":
+        canvas.rect(0.72, 2.15, 5.85, 3.9, WHITE, LINE, True)
+        canvas.rect(6.78, 2.15, 5.85, 3.9, WHITE, LINE, True)
+        canvas.rect(0.72, 2.15, 5.85, 0.58, TEAL, rounded=True)
+        canvas.rect(6.78, 2.15, 5.85, 0.58, NAVY, rounded=True)
+        canvas.text("WHAT THE SERIES SHOWS", 0.98, 2.34, 5.3, 0.25, 12, WHITE, True)
+        canvas.text("WHAT IT CANNOT SHOW", 7.04, 2.34, 5.3, 0.25, 12, WHITE, True)
+        for i, record in enumerate(_records(content, "Left")):
+            item = record[0]
+            y = 3.0 + i * 0.86
+            canvas.text(f"0{i + 1}", 0.98, y, 0.42, 0.28, 11, TEAL, True)
+            canvas.text(item, 1.52, y, 4.72, 0.62, 12, INK)
+        for i, record in enumerate(_records(content, "Right")):
+            item = record[0]
+            y = 3.0 + i * 0.86
+            canvas.text("•", 7.04, y, 0.34, 0.3, 15, ORANGE, True)
+            canvas.text(item, 7.48, y, 4.82, 0.62, 12, INK)
+        canvas.rect(0.82, 6.26, 11.7, 0.44, PALE_TEAL, rounded=True)
+        canvas.text(finding, 1.04, 6.34, 11.3, 0.26, 10, MUTED)
+
+    elif layout == "explorer":
+        canvas.rect(0.73, 2.02, 7.64, 4.42, WHITE, LINE, True)
+        canvas.rect(0.73, 2.02, 7.64, 0.53, NAVY, rounded=True)
+        canvas.text("HUNGARY TOURISM  /  STATIC DATA PREVIEW", 0.94, 2.17, 7.18, 0.22, 10, WHITE, True)
+        canvas.rect(0.93, 2.78, 1.84, 3.38, PALE_TEAL, rounded=True)
+        for i, (label, value) in enumerate(
+            [("COUNTRY", "Hungary"), ("PERIOD", "2015–2026"), ("FREQUENCY", "Monthly")]
+        ):
+            y = 3.02 + i * 0.87
+            canvas.text(label, 1.08, y, 1.5, 0.22, 9, TEAL, True)
+            canvas.rect(1.08, y + 0.3, 1.49, 0.39, WHITE, LINE, True)
+            canvas.text(value, 1.18, y + 0.38, 1.28, 0.22, 10, INK)
+        canvas.image(_figure_path(content, "Figure", figures), 3.0, 2.85, 5.0, 2.75)
+        canvas.text("Illustrative layout · not a live dashboard", 3.0, 5.83, 5.0, 0.22, 9, MUTED)
+        cards = _records(content, "Cards")
+        for i, (label, detail) in enumerate(cards):
+            y = 2.05 + i * 0.89
+            canvas.rect(8.67, y, 3.9, 0.74, WHITE, LINE, True)
+            canvas.rect(8.67, y, 0.05, 0.74, ORANGE if i == 3 else TEAL)
+            canvas.text(label, 8.92, y + 0.13, 3.35, 0.2, 9, TEAL, True)
+            canvas.text(detail, 8.92, y + 0.35, 3.35, 0.28, 11, NAVY, True)
+        canvas.text(finding, 8.75, 5.76, 3.7, 0.66, 9, MUTED)
+
+    else:
+        raise ValueError(f"Unsupported slide layout: {layout}")
+
+    if layout not in ("sources", "quality", "steps", "paired", "results", "interpretation", "explorer"):
+        canvas.text(content["Source"], 0.8, 6.63, 11.5, 0.24, 8, MUTED)
+    elif layout == "steps":
+        canvas.text(content["Source"], 0.8, 6.62, 11.5, 0.2, 8, MUTED)
+    elif layout == "sources":
+        canvas.text(content["Source"], 0.8, 6.75, 11.5, 0.36, 7, MUTED)
+    elif layout == "paired":
+        canvas.text(content["Source"], 0.8, 6.77, 11.5, 0.18, 7, MUTED)
+    elif layout == "results":
+        canvas.text(content["Source"], 0.8, 6.77, 11.5, 0.18, 7, MUTED)
+    elif layout == "interpretation":
+        canvas.text(content["Source"], 0.8, 6.78, 11.5, 0.18, 7, MUTED)
+    elif layout == "explorer":
+        canvas.text(content["Source"], 0.8, 6.78, 11.5, 0.18, 7, MUTED)
+
+
+def _render_pdf(
+    slides: list[dict[str, str]],
+    figures: dict[str, Path],
+    preview_dir: Path | None = None,
+) -> None:
+    if preview_dir:
+        preview_dir.mkdir(parents=True, exist_ok=True)
+    with PdfPages(REPORTS / "presentation.pdf") as pdf:
+        for index, content in enumerate(slides, start=1):
+            facecolor = COVER if content["Layout"].lower() in ("cover", "conclusion") else PAPER
+            fig = plt.figure(figsize=(SLIDE_W, SLIDE_H), facecolor=facecolor)
+            canvas = _MatplotlibCanvas(fig)
+            _draw_slide(canvas, content, index, figures)
+            pdf.savefig(fig, facecolor=facecolor)
+            if preview_dir:
+                fig.savefig(preview_dir / f"slide-{index:02}.png", dpi=100, facecolor=facecolor)
+            plt.close(fig)
 
 
 def _render_pptx(slides: list[dict[str, str]], figures: dict[str, Path]) -> None:
@@ -740,76 +955,10 @@ def _render_pptx(slides: list[dict[str, str]], figures: dict[str, Path]) -> None
     for index, content in enumerate(slides, start=1):
         slide = prs.slides.add_slide(blank)
         slide.background.fill.solid()
-        slide.background.fill.fore_color.rgb = _rgb(PAPER)
-        _add_text(slide, "HUNGARY TOURISM  /  DATA ANALYSIS",
-                  0.62, 0.32, 6.7, 0.25, size=9, color=MUTED, bold=True)
-        _add_text(slide, content["Section"].upper(),
-                  7.3, 0.32, 5.4, 0.25, size=8.5, color=TEAL,
-                  bold=True, align=PP_ALIGN.RIGHT)
-        _add_text(slide, content["title"].split(" — ", 1)[1],
-                  0.62, 0.78, 12.1, 0.58, size=27, color=NAVY, bold=True)
-        _add_text(slide, content["Subtitle"],
-                  0.62, 1.42, 12.1, 0.38, size=11, color=MUTED)
-        rule = slide.shapes.add_shape(
-            MSO_SHAPE.RECTANGLE, Inches(0.62), Inches(1.88),
-            Inches(12.1), Inches(0.018)
+        slide.background.fill.fore_color.rgb = _rgb(
+            COVER if content["Layout"].lower() in ("cover", "conclusion") else PAPER
         )
-        rule.fill.solid()
-        rule.fill.fore_color.rgb = _rgb(LINE)
-        rule.line.fill.background()
-
-        figure_name = content.get("Figure")
-        if figure_name:
-            figure_id = figure_name.strip("`").split("/")[-1].removesuffix(".png")
-            figure_key = next(key for key, path in figures.items() if path.stem == figure_id)
-            slide.shapes.add_picture(
-                str(figures[figure_key]), Inches(0.55), Inches(2.1),
-                width=Inches(8.55), height=Inches(4.5),
-            )
-            card = slide.shapes.add_shape(
-                MSO_SHAPE.ROUNDED_RECTANGLE, Inches(9.32), Inches(2.25),
-                Inches(3.35), Inches(4.05),
-            )
-            card.fill.solid()
-            card.fill.fore_color.rgb = _rgb(WHITE)
-            card.line.color.rgb = _rgb(LINE)
-            _add_text(slide, "WHAT STANDS OUT", 9.58, 2.55, 2.85, 0.3,
-                      size=10, color=TEAL, bold=True)
-            _add_text(slide, content["Story"], 9.58, 2.98, 2.82, 1.62,
-                      size=14, color=NAVY, bold=True)
-            _add_text(slide, content["Finding"], 9.58, 4.82, 2.82, 1.15,
-                      size=10, color=MUTED)
-        else:
-            _add_text(slide, content["Story"], 0.75, 2.28, 5.65, 1.58,
-                      size=18 if index == 1 else 16, color=NAVY, bold=index == 1)
-            metrics_string = content.get("Evidence cards", "")
-            cards = [part.strip() for part in metrics_string.split(" || ") if part.strip()]
-            if cards:
-                cols = 2 if len(cards) > 2 else len(cards)
-                rows = int(np.ceil(len(cards) / cols))
-                x0, xwidth, gap = 6.85, 5.85, 0.18
-                card_w = (xwidth - (cols - 1) * gap) / cols
-                card_h = 1.1 if rows == 1 else 1.2
-                y0 = 2.28
-                for j, card_text in enumerate(cards):
-                    col, row = j % cols, j // cols
-                    value, _, label = card_text.partition(" — ")
-                    _add_card(
-                        slide, value, label,
-                        x0 + col * (card_w + gap),
-                        y0 + row * (card_h + 0.18),
-                        card_w, card_h, j,
-                    )
-            if content.get("Evidence"):
-                _add_text(slide, content["Evidence"], 0.75, 5.35, 11.8, 0.9,
-                          size=11, color=MUTED)
-
-        source_text = content["Source"]
-        _add_text(slide, source_text, 0.62, 6.86, 11.4, 0.45,
-                  size=6.5, color=MUTED)
-        _add_text(slide, f"{index:02d}  /  12", 11.95, 7.13, 0.75, 0.18,
-                  size=8, color=MUTED, align=PP_ALIGN.RIGHT)
-
+        _draw_slide(_PptxCanvas(slide), content, index, figures)
     prs.save(REPORTS / "presentation.pptx")
 
 
