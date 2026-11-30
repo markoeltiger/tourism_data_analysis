@@ -22,6 +22,37 @@ In Jupyter, open `notebooks/` and run the numbered lessons in order, from
 Restart Kernel and Run All Cells**. Some programming and probability examples
 are explicitly simulated teaching exercises; they are not tourism observations.
 
+## Current tourism research presentation
+
+The editable 12-slide PowerPoint is
+[`reports/presentation.pptx`](reports/presentation.pptx); the matching PDF,
+generated Markdown transcript, and three result figures are in `reports/`.
+It follows a research-project presentation arc—question, data, preparation,
+analysis, results, interpretation, and conclusion—with the supplied sample's
+dark cover/conclusion, evidence cards, chart layouts, and results framing.
+Deck content and generation are maintained in
+[`src/generate_deliverables.py`](src/generate_deliverables.py). The deck follows
+the data → question → analysis → findings story and uses a verified Eurostat
+Hungary national monthly series. Its figures show observed hotel nights, not
+simulated examples or historical results from the archived project. The
+dashboard-style panel is explicitly labeled as an illustrative static preview,
+not a live application.
+
+On a fresh checkout, install `requirements.txt`, acquire the official inputs,
+then generate the presentation from the repository root:
+
+```bash
+python -m src.run_pipeline
+python -m src.generate_deliverables
+```
+
+The deck uses only Eurostat `tour_occ_nim` observations for
+`freq=M`, `c_resid=TOTAL`, `unit=NR`, `nace_r2=I551`, `geo=HU`; it does not
+include KSH values or combine incompatible geographies/frequencies. The
+included generated charts currently cover January 2015–September 2026. Data
+providers can revise observations; regenerate the deck after updating the
+processed source data.
+
 ## Acquire the official datasets
 
 The repository does not include raw or processed observations. With network
@@ -81,12 +112,11 @@ than asserting results in advance.
 ## Project history
 
 The prior six advanced notebooks are preserved under `notebooks/archive/` and
-marked as superseded. The Streamlit dashboard and the report/presentation
-artifacts likewise belong to the previous project scope; they are not required
-for this course. Existing report and presentation files are historical
-materials, not current course findings. The source files are marked
-accordingly. The course does not require the dashboard or PDF-generation
-workflow.
+marked as superseded. The Streamlit dashboard and `reports/project_report.md`
+remain archived materials from the previous project scope; their historical
+model and result values are not current course findings. The current tourism
+research presentation is the separate 12-slide `reports/presentation.md` and
+generated PDF described above; it is not a lecture-by-lecture course overview.
 
 ## Reproducibility and limitations
 
